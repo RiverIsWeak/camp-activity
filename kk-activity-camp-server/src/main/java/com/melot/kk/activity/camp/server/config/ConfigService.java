@@ -57,36 +57,51 @@ public class ConfigService extends ConfigServiceFactory {
     @Value("${dailyTalentGemsPotRate}")
     private Double dailyTalentGemsPotRate;
 
-    @Value("${roomMsg}")
-    private String roomMsg;
 
     /**
      * ***********************************************************
      */
 
+    @Value("${roomMsg}")
+    private String roomMsg;
+    @Value("${battleStartTime}")
     private String battleStartTime;
+    @Value("${battleEndTime}")
     private String battleEndTime;
-
+    @Value("${campExploreToolConfig}")
     private String campExploreToolConfig;
+    @Value("${campExploreAdventurePoints}")
     private List<Integer> campExploreAdventurePoints;
+    @Value("${campExploreGameConfig}")
     private String campExploreGameConfig;
+    @Value("${campUnlockTitle}")
     private String campUnlockTitle;
+    @Value("${campUnlockMsg}")
     private String campUnlockMsg;
+    @Value("${campSinglePlayTitle}")
     private String campSinglePlayTitle;
+    @Value("${campSinglePlayMsg}")
     private String campSinglePlayMsg;
+    @Value("${campComboPlayTitle}")
     private String campComboPlayTitle;
+    @Value("${campComboPlayMsg}")
     private String campComboPlayMsg;
-
-
+    @Value("${talentCampingNeedPoints}")
     private Integer talentCampingNeedPoints;
+    @Value("${talentCampingNameList}")
     private List<String> talentCampingNameList;
+    @Value("${talentCampingRateList}")
     private List<Double> talentCampingRateList;
+    @Value("${talentCampingGameConfig}")
     private String talentCampingGameConfig;
+    @Value("${talentCampingSinglePlayTitle}")
     private String talentCampingSinglePlayTitle;
+    @Value("${talentCampingSinglePlayMsg}")
     private String talentCampingSinglePlayMsg;
+    @Value("${talentCampingComboPlayTitle}")
     private String talentCampingComboPlayTitle;
+    @Value("${talentCampingComboPlayMsg}")
     private String talentCampingComboPlayMsg;
-
 
 
     public boolean isEventTime(long time) {
