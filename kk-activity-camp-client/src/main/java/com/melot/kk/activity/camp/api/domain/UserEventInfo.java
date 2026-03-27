@@ -29,9 +29,9 @@ public class UserEventInfo implements Serializable {
 
     private Integer totalAdventurePoints;
 
-    private DateTime campBattleStartTime;
+    private String campBattleStartTime;
 
-    private DateTime campBattleEndTime;
+    private String campBattleEndTime;
 
     private Boolean isCampBattleTime;
 

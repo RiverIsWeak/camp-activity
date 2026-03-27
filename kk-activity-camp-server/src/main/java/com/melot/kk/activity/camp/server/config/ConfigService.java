@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -134,15 +135,38 @@ public class ConfigService extends ConfigServiceFactory {
         return parse;
     }
 
-    public DateTime getConfigTime(String time) {
-        return DateUtil.parse(DateUtil.today() + " " + time);
+
+
+    public String convertToDateTime(String timeStr) {
+        try {
+            // 获取当前日期
+            Calendar today = Calendar.getInstance();
+
+            // 解析时间
+            SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm");
+            Date time = timeFormat.parse(timeStr);
+            Calendar timeCal = Calendar.getInstance();
+            timeCal.setTime(time);
+
+            today.set(Calendar.HOUR_OF_DAY, timeCal.get(Calendar.HOUR_OF_DAY));
+            today.set(Calendar.MINUTE, timeCal.get(Calendar.MINUTE));
+            today.set(Calendar.SECOND, 0);
+
+            return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(today.getTime());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     public boolean checkIfEidCelebrationTime(Date now){
-        DateTime startTime = getConfigTime(getBattleStartTime());
-        DateTime endTime = getConfigTime(getBattleEndTime());
+        DateTime startTime = DateUtil.parse(convertToDateTime(getBattleStartTime()));
+        DateTime endTime = DateUtil.parse(convertToDateTime(getBattleEndTime()));
 
-        return now.getTime() >= startTime.getTime() && now.getTime() < endTime.getTime();
+        if (startTime != null && endTime != null) {
+            return now.getTime() >= startTime.getTime() && now.getTime() < endTime.getTime();
+        }
+        return false;
     }
 
 
