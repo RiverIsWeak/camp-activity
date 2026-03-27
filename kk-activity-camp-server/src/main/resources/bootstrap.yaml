@@ -1,0 +1,79 @@
+nacos:
+  address: nacos1.kktv2.com:8848,nacos2.kktv2.com:8848,nacos3.kktv2.com:8848
+  namespace: 1bb18ee3-6f39-4d8f-8686-5e5d29f1960d
+
+dubbo:
+  consumer:
+    check: false
+  cloud:
+    subscribed-services:
+  protocols:
+    dubbo:
+      name: dubbo
+      port: 30000
+  provider:
+    loadbalance: roundrobin
+    retries: 0
+    timeout: 8000
+    accesslog: true
+  registry:
+    address: spring-cloud://localhost
+  scan:
+    base-packages: com.melot.kk.activity.camp.server.impl
+
+spring:
+  application:
+    name: kk-activity-camp-server
+  cloud:
+    nacos:
+      config:
+        group: DEFAULT_GROUP
+        namespace: ${nacos.namespace}
+        server-addr: ${nacos.address}
+        extension-configs:
+          - data-id: activity-default-config.properties
+            group: PUBLIC_ACTIVITY
+            refresh: true
+          - data-id: activity-default-rpc-config.properties
+            group: PUBLIC_ACTIVITY
+            refresh: true
+          - data-id: activity-default-mq-config.properties
+            group: PUBLIC_ACTIVITY
+            refresh: true
+          - data-id: kk-activity-camp-server-rpc.properties
+            group: PRIVATE_ACTIVITY
+            refresh: true
+          - data-id: kk-activity-camp-server-mq.properties
+            group: PRIVATE_ACTIVITY
+            refresh: true
+          - data-id: kk-activity-camp-server-event.properties
+            group: PRIVATE_ACTIVITY
+            refresh: true
+          - data-id: public.redis.properties
+            group: PUBLIC
+            refresh: true
+          - data-id: public.database.properties
+            group: PUBLIC
+            refresh: true
+      discovery:
+        namespace: ${nacos.namespace}
+        server-addr: ${nacos.address}
+    stream:
+      bindings:
+        nodeProcess:
+          content-type: text/plain
+          destination: nodeProcess
+          group: kk-activity-camp-server-1
+      rocketmq:
+        binder:
+          name-server: mq1.kktv2.com:9876;mq2.kktv2.com:9876
+        bindings:
+          nodeProcess:
+            consumer:
+              orderly: true
+          RoomLiveRecordTopic:
+            cosumer:
+              orderly: true
+  main:
+    allow-bean-definition-overriding: true
+    web-application-type: none

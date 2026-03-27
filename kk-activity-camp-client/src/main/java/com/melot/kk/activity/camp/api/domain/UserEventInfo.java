@@ -1,0 +1,42 @@
+package com.melot.kk.activity.camp.api.domain;
+
+
+import cn.hutool.core.date.DateTime;
+import lombok.Data;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * @author yanqing.zou
+ * @date 2023-09-04 17:11
+ * Description
+ */
+@Data
+public class UserEventInfo implements Serializable {
+
+    private static final long serialVersionUID = 6448996761557906574L;
+
+    private Long gamePoints;
+
+    private Long talentPoints;
+    
+    private Map<String, Long> beansPotInfo;
+
+    private Set<String> campingKitInfo;
+
+    private Integer totalAdventurePoints;
+
+    private DateTime campBattleStartTime;
+
+    private DateTime campBattleEndTime;
+
+    private Boolean isCampBattleTime;
+
+    private List<RankInfo> campBattleUserInfo;
+
+    private Map<String, String> talentCampingInfo;
+
+}

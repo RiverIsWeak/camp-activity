@@ -1,0 +1,134 @@
+package com.melot.kk.activity.camp.server.config;
+
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
+import com.melot.kk.activity.base.util.factory.ConfigServiceFactory;
+import lombok.Getter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.stereotype.Component;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * ConfigService.
+ *
+ * @author junjian.lan@melot.cn
+ * description:
+ * path:com.melot.kk.activity.camp.server.config-ConfigService
+ * date: 2021/2/5 15:21
+ * version: 1.0.0
+ */
+@Component
+@Getter
+@RefreshScope
+public class ConfigService extends ConfigServiceFactory {
+
+    @Value("${fontColor}")
+    private String fontColor;
+
+    @Value("${backgroundColor}")
+    private String backgroundColor;
+
+    @Value("${httpUrl}")
+    private String httpUrl;
+
+    @Value("${playCountLimit}")
+    private Integer playCountLimit;
+
+    @Value("${extraTimeCanPlayGameUser}")
+    private List<Integer> extraTimeCanPlayGameUser;
+
+    @Value("${extraStartTime}")
+    private String extraStartTime;
+
+    @Value("${extraEndTime}")
+    private String extraEndTime;
+
+    @Value("${dailyAdventureBeansPotRate}")
+    private Double dailyAdventureBeansPotRate;
+
+    @Value("${dailyUserBeansPotRate}")
+    private Double dailyUserBeansPotRate;
+
+    @Value("${dailyTalentGemsPotRate}")
+    private Double dailyTalentGemsPotRate;
+
+    @Value("${roomMsg}")
+    private String roomMsg;
+
+    /**
+     * ***********************************************************
+     */
+
+    private String battleStartTime;
+    private String battleEndTime;
+
+    private String campExploreToolConfig;
+    private List<Integer> campExploreAdventurePoints;
+    private String campExploreGameConfig;
+    private String campUnlockTitle;
+    private String campUnlockMsg;
+    private String campSinglePlayTitle;
+    private String campSinglePlayMsg;
+    private String campComboPlayTitle;
+    private String campComboPlayMsg;
+
+
+    private Integer talentCampingNeedPoints;
+    private List<String> talentCampingNameList;
+    private List<Double> talentCampingRateList;
+    private String talentCampingGameConfig;
+    private String talentCampingSinglePlayTitle;
+    private String talentCampingSinglePlayMsg;
+    private String talentCampingComboPlayTitle;
+    private String talentCampingComboPlayMsg;
+
+
+
+    public boolean isEventTime(long time) {
+        return time >= DateUtil.parse(getStartTime()).getTime() && time < DateUtil.parse(getEndTime()).getTime();
+    }
+
+    /**
+     * 额外游戏时间，包括用户id
+     * @param userId
+     * @param time
+     * @return
+     */
+    public boolean checkIfGameTime(Integer userId, long time) {
+        return !isEventTime(time) && (!isExtraGameTime(time) || !getExtraTimeCanPlayGameUser().contains(userId));
+    }
+
+    public boolean isExtraGameTime(long time) {
+        return time >= DateUtil.parse(getExtraStartTime()).getTime() && time < DateUtil.parse(getExtraEndTime()).getTime();
+    }
+
+
+    public static Date strFormatToDate(String dateStr) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        Date parse = null;
+        try {
+            parse = sdf.parse(dateStr);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
+        return parse;
+    }
+
+    public DateTime getConfigTime(String time) {
+        return DateUtil.parse(DateUtil.today() + " " + time);
+    }
+
+    public boolean checkIfEidCelebrationTime(Date now){
+        DateTime startTime = getConfigTime(getBattleStartTime());
+        DateTime endTime = getConfigTime(getBattleEndTime());
+
+        return now.getTime() >= startTime.getTime() && now.getTime() < endTime.getTime();
+    }
+
+
+}

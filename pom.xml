@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.melot.kk</groupId>
+  <artifactId>activity-camp</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <distributionManagement>
+    <repository>
+      <id>releases</id>
+      <name>Nexus Releases Repository</name>
+      <url>http://maven.kktv2.com:8081/nexus/content/repositories/releases</url>
+    </repository>
+    <snapshotRepository>
+      <id>snapshots</id>
+      <name>Nexus Snapshots Repository</name>
+      <url>http://maven.kktv2.com:8081/nexus/content/repositories/snapshots</url>
+    </snapshotRepository>
+  </distributionManagement>
+  <repositories>
+    <repository>
+      <id>melot-nexus</id>
+      <name>Melot Nexus Public Repositories</name>
+      <url>http://maven.kktv2.com:8081/nexus/content/groups/public/</url>
+      <releases/>
+      <snapshots/>
+    </repository>
+  </repositories>
+  <pluginRepositories>
+    <pluginRepository>
+      <id>melot-nexus</id>
+      <name>Melot Nexus Public Repositories</name>
+      <url>http://maven.kktv2.com:8081/nexus/content/groups/public/</url>
+      <releases/>
+      <snapshots>
+        <enabled>false</enabled>
+      </snapshots>
+    </pluginRepository>
+  </pluginRepositories>
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <source>1.8</source>
+          <target>1.8</target>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+  <modules>
+    <module>kk-activity-camp-client</module>
+    <module>kk-activity-camp-server</module>
+  </modules>
+</project>

@@ -1,0 +1,25 @@
+melot:
+  redis:
+    single:
+      source:
+        names: redis4_6379_0,redis1_6379_0
+#  sjdbc:
+#    mybatis:
+#      source:
+#        names: melotroom
+# elastic job配置
+elastic:
+  job:
+    config:
+      job-list:
+        - cron: 0 0 0 * * ?
+          description: rewardJob
+          name: rewardJob
+          overwrite: true
+        - cron: 0 15 * * * ?
+          description: roomMsgJob
+          name: roomMsgJob
+          overwrite: true
+    zk:
+      namespace: elastic-job-lite
+      serverLists: zk1.kktv2.com:2181,zk2.kktv2.com:2181,zk3.kktv2.com:2181
