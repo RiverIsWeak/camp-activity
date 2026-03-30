@@ -16,6 +16,7 @@ import com.melot.kk.activity.camp.api.domain.UserEventInfo;
 import com.melot.kk.activity.camp.api.service.CampService;
 import com.melot.kk.activity.camp.server.config.ConfigService;
 import com.melot.kk.activity.camp.server.model.config.CampingExploreConfig;
+import com.melot.kk.activity.camp.server.model.config.MilestoneConfig;
 import com.melot.kk.activity.camp.server.model.constants.RecordType;
 import com.melot.kk.activity.camp.server.model.constants.RedisKeyEnum;
 import com.melot.kk.activity.camp.server.model.constants.TickerTapeKeyEnum;
@@ -119,6 +120,10 @@ public class CampServiceImpl implements CampService {
             campBattleUserInfoList.add(rankInfo);
         }
 
+        //获取MILESTONE round
+        List<MilestoneConfig> milestoneConfigs = JSONArray.parseArray(configService.getMilestoneConfig(), MilestoneConfig.class);
+        int milestoneRoundId = (int) (adventurePoints / milestoneConfigs.get(milestoneConfigs.size() - 1).getAdventurePoints());
+
         UserEventInfo result = new UserEventInfo();
         result.setGamePoints(gamePoints);
         result.setTalentPoints(talentPoints);
@@ -130,6 +135,7 @@ public class CampServiceImpl implements CampService {
         result.setIsCampBattleTime(configService.checkIfEidCelebrationTime(now));
         result.setCampBattleUserInfo(campBattleUserInfoList);
         result.setTalentCampingInfo(eventSource.getTalentCampingInfo(userId));
+        result.setMilestoneInfo(eventSource.getMilestoneInfo(milestoneRoundId, userId));
 
         return Result.success(result);
     }
@@ -264,6 +270,31 @@ public class CampServiceImpl implements CampService {
         eventSource.setDailyAdventureScore(todayTag, userId, adventurePoints);
         long totalAdventurePoints = eventSource.setUserInfo(userId, userInfo.adventurePoints, adventurePoints);
         //todo 发奖
+        List<MilestoneConfig> milestoneConfigs = JSONArray.parseArray(configService.getMilestoneConfig(), MilestoneConfig.class);
+        int maxAdventureRequired = milestoneConfigs.get(milestoneConfigs.size() - 1).getAdventurePoints();
+
+        int totalRound = (int) (totalAdventurePoints / maxAdventureRequired);
+        long tempAdventurePoints = totalAdventurePoints % maxAdventureRequired;
+
+        int bonus = 0;
+        int mileStoneId = 0;
+        for (int i = 0; i <= totalRound ; i++) {
+            Set<String> milestoneInfo = eventSource.getMilestoneInfo(i, userId);
+            for (MilestoneConfig milestoneConfig : milestoneConfigs) {
+                Integer index = milestoneConfig.getIndex();
+                if(i == totalRound && tempAdventurePoints < milestoneConfig.getAdventurePoints()){
+                    break;
+                }
+                if((i < totalRound || tempAdventurePoints > milestoneConfig.getAdventurePoints()) && !milestoneInfo.contains(index)){
+                    mileStoneId = index;
+                    eventSource.setMilestoneInfo(i, userId, index);
+                    bonus += milestoneConfig.getBeans();
+                }
+            }
+        }
+
+        utils.sendBeans(userId, bonus, "MILESTONE");
+
 
         RewardDTO rewardDTO = sendRewardList.stream().filter(v -> v.getType().equals(RewardType.BEAN.getType())).findFirst().orElse(null);
         if (rewardDTO != null) {
@@ -274,12 +305,26 @@ public class CampServiceImpl implements CampService {
 
 
         if (playCount == 1) {
-            utils.sendSysNotice(userId, configService.getCampSinglePlayTitle(),
-                    String.format(configService.getCampSinglePlayMsg(), campingExploreConfig.getName(), adventurePoints, rewardMsg));
+            if(bonus == 0) {
+                utils.sendSysNotice(userId, configService.getCampSinglePlayTitle(),
+                        String.format(configService.getCampSinglePlayMsg(), campingExploreConfig.getName(), adventurePoints, rewardMsg));
+            }else{
+                utils.sendSysNotice(userId, configService.getCampSinglePlayMilestoneTitle(),
+                        String.format(configService.getCampSinglePlayMilestoneMsg(),
+                                campingExploreConfig.getName(), adventurePoints, mileStoneId, bonus,  rewardMsg));
+
+            }
         } else {
-            utils.sendSysNotice(userId, configService.getCampComboPlayTitle(),
+            if(bonus == 0) {
+                utils.sendSysNotice(userId, configService.getCampComboPlayTitle(),
                     String.format(configService.getCampComboPlayMsg(), campingExploreConfig.getName() + " " + playCount,
                             adventurePoints, rewardMsg));
+            }else{
+                utils.sendSysNotice(userId, configService.getCampComboPlayMilestoneTitle(),
+                        String.format(configService.getCampComboPlayMilestoneMsg(), campingExploreConfig.getName() + " " + playCount,
+                                adventurePoints, mileStoneId, bonus, rewardMsg));
+            }
+
         }
 
         Map<String, String> recordMap = new HashMap<>();

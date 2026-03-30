@@ -39,4 +39,6 @@ public class UserEventInfo implements Serializable {
 
     private Map<String, String> talentCampingInfo;
 
+    private Set<String> milestoneInfo;
+
 }

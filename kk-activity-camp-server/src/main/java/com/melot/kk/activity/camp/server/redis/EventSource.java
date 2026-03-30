@@ -280,6 +280,17 @@ public class EventSource {
         return (int) updateHincrby(key, userId.toString(), 1);
     }
 
+    public static final String MILESTONE_INFO = RedisKeyEnum.MILESTONE_INFO;
+    public void setMilestoneInfo(Integer round, Integer userId, Integer id){
+        String key = String.format(MILESTONE_INFO, EVENT_DESC, round, userId);
+        updateSet(key, String.valueOf(id));
+    }
+    public Set<String> getMilestoneInfo(Integer round, Integer userId){
+        String key = String.format(MILESTONE_INFO, EVENT_DESC, round, userId);
+        return redis.SETS.smembers(key);
+    }
+
+
     public static final String CAMPING_KIT_INFO = RedisKeyEnum.CAMPING_KIT_INFO;
     public void setCampingKitInfo(Integer userId, Integer value){
         String key = String.format(CAMPING_KIT_INFO, EVENT_DESC, userId);

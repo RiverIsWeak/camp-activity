@@ -38,6 +38,8 @@ public class RedisKeyEnum {
 
     public static final String LOCK_GAME_RESET = "%s:lock_game_reset_%s";
 
+    public static final String MILESTONE_INFO = "%s:mileStone_info_%s_%s";
+
     public static final String CAMPING_KIT_INFO = "%s:camping_kit_info_%s";
 
     public static final String CAMP_BATTLE_USER_INFO = "%s:camp_battle_user_info_%s";

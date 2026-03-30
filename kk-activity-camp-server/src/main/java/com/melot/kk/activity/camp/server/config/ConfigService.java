@@ -87,6 +87,19 @@ public class ConfigService extends ConfigServiceFactory {
     private String campComboPlayTitle;
     @Value("${campComboPlayMsg}")
     private String campComboPlayMsg;
+
+    @Value("${milestoneConfig}")
+    private String milestoneConfig;
+
+    @Value("${campSinglePlayMilestoneTitle}")
+    private String campSinglePlayMilestoneTitle;
+    @Value("${campSinglePlayMilestoneMsg}")
+    private String campSinglePlayMilestoneMsg;
+    @Value("${campComboPlayMilestoneTitle}")
+    private String campComboPlayMilestoneTitle;
+    @Value("${campComboPlayMilestoneMsg}")
+    private String campComboPlayMilestoneMsg;
+
     @Value("${talentCampingNeedPoints}")
     private Integer talentCampingNeedPoints;
     @Value("${talentCampingNameList}")
