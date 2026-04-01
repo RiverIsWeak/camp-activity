@@ -239,9 +239,8 @@ public class CampServiceImpl implements CampService {
         String todayTag = EventUtils.getTodayTag(now);
         UserInfo userInfo = new UserInfo();
 
-        List<CampingExploreConfig> campingExploreConfigs =
-                JSONArray.parseArray(configService.getCampExploreToolConfig(), CampingExploreConfig.class);
-        CampingExploreConfig campingExploreConfig = campingExploreConfigs.get(gameIndex);
+
+        List<String> campingExploreConfig = configService.getCampAreaNameList();
 
 
         List<DrawGameDTO> gameRewardsConfig = JSONArray.parseArray(configService.getCampExploreGameConfig(), DrawGameDTO.class);
@@ -269,7 +268,7 @@ public class CampServiceImpl implements CampService {
         utils.sendRewardHandler(userId, sendRewardList, "EID_CELEBRATION");
         eventSource.setDailyAdventureScore(todayTag, userId, adventurePoints);
         long totalAdventurePoints = eventSource.setUserInfo(userId, userInfo.adventurePoints, adventurePoints);
-        //todo 发奖
+
         List<MilestoneConfig> milestoneConfigs = JSONArray.parseArray(configService.getMilestoneConfig(), MilestoneConfig.class);
         int maxAdventureRequired = milestoneConfigs.get(milestoneConfigs.size() - 1).getAdventurePoints();
 
@@ -303,25 +302,24 @@ public class CampServiceImpl implements CampService {
             utils.addWinnerRank(key, userId, gameIndex, JSON.toJSONString(Collections.singletonList(rewardDTO)));
         }
 
-
+        String areaName = campingExploreConfig.get(gameIndex - 1);
         if (playCount == 1) {
             if(bonus == 0) {
                 utils.sendSysNotice(userId, configService.getCampSinglePlayTitle(),
-                        String.format(configService.getCampSinglePlayMsg(), campingExploreConfig.getName(), adventurePoints, rewardMsg));
+                        String.format(configService.getCampSinglePlayMsg(), areaName, adventurePoints, rewardMsg));
             }else{
                 utils.sendSysNotice(userId, configService.getCampSinglePlayMilestoneTitle(),
                         String.format(configService.getCampSinglePlayMilestoneMsg(),
-                                campingExploreConfig.getName(), adventurePoints, mileStoneId, bonus,  rewardMsg));
-
+                                areaName, adventurePoints, mileStoneId, bonus,  rewardMsg));
             }
         } else {
             if(bonus == 0) {
                 utils.sendSysNotice(userId, configService.getCampComboPlayTitle(),
-                    String.format(configService.getCampComboPlayMsg(), campingExploreConfig.getName() + " " + playCount,
+                    String.format(configService.getCampComboPlayMsg(), areaName + " " + playCount,
                             adventurePoints, rewardMsg));
             }else{
                 utils.sendSysNotice(userId, configService.getCampComboPlayMilestoneTitle(),
-                        String.format(configService.getCampComboPlayMilestoneMsg(), campingExploreConfig.getName() + " " + playCount,
+                        String.format(configService.getCampComboPlayMilestoneMsg(), areaName + " " + playCount,
                                 adventurePoints, mileStoneId, bonus, rewardMsg));
             }
 
@@ -329,7 +327,7 @@ public class CampServiceImpl implements CampService {
 
         Map<String, String> recordMap = new HashMap<>();
         recordMap.put("gameIndex", String.valueOf(gameIndex));
-        recordMap.put("name", campingExploreConfig.getName());
+        recordMap.put("name", areaName);
         recordMap.put("adventurePoints", String.valueOf(adventurePoints));
         recordMap.put("playCount", String.valueOf(playCount));
         utils.addRecord(userId,

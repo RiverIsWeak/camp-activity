@@ -71,6 +71,9 @@ public class ConfigService extends ConfigServiceFactory {
     private String battleEndTime;
     @Value("${campExploreToolConfig}")
     private String campExploreToolConfig;
+
+    @Value("${campAreaNameList}")
+    private List<String> campAreaNameList;
     @Value("${campExploreAdventurePoints}")
     private List<Integer> campExploreAdventurePoints;
     @Value("${campExploreGameConfig}")
