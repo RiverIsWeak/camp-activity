@@ -65,10 +65,7 @@ public class ConfigService extends ConfigServiceFactory {
 
     @Value("${roomMsg}")
     private String roomMsg;
-    @Value("${battleStartTime}")
-    private String battleStartTime;
-    @Value("${battleEndTime}")
-    private String battleEndTime;
+
     @Value("${campExploreToolConfig}")
     private String campExploreToolConfig;
 
@@ -221,8 +218,8 @@ public class ConfigService extends ConfigServiceFactory {
     }
 
     public boolean checkIfEidCelebrationTime(Date now){
-        DateTime startTime = DateUtil.parse(convertToDateTimeStr(getBattleStartTime()));
-        DateTime endTime = DateUtil.parse(convertToDateTimeStr(getBattleEndTime()));
+        DateTime startTime = DateUtil.parse(convertToDateTimeStr(getDailyBattleStartTime()));
+        DateTime endTime = DateUtil.parse(convertToDateTimeStr(getDailyBattleEndTime()));
 
         if (startTime != null && endTime != null) {
             return now.getTime() >= startTime.getTime() && now.getTime() < endTime.getTime();

@@ -58,7 +58,7 @@ public class BattleJob implements SimpleJob {
     private void doJob() {
         Date now = new Date();
         String todayTag = EventUtils.getTodayTag(now);
-        if (configService.isEventTime(now.getTime())) {
+        if (!configService.isEventTime(now.getTime())) {
             return;
         }
 
@@ -78,7 +78,7 @@ public class BattleJob implements SimpleJob {
 
                 for (Tuple tuple : pageResult.getT()) {
                     String userId = tuple.getElement();
-                    if(!campBattleUserList.contains(userId)){
+                    if(!campBattleUserList.contains(userId) && campBattleUserList.size() < dailyBattleUserCount){
                         campBattleUserList.add(userId);
                         eventSource.setCampBattleUserList(todayTag, Integer.valueOf(userId));
                         break;

@@ -130,8 +130,8 @@ public class CampServiceImpl implements CampService {
         result.setBeansPotInfo(beansPotMap);
         result.setCampingKitInfo(eventSource.getCampingKitInfo(userId));
         result.setTotalAdventurePoints(Math.toIntExact(adventurePoints));
-        result.setCampBattleStartTime(configService.convertToDateTimeStr(configService.getBattleStartTime()));
-        result.setCampBattleEndTime(configService.convertToDateTimeStr(configService.getBattleEndTime()));
+        result.setCampBattleStartTime(configService.convertToDateTimeStr(configService.getDailyBattleStartTime()));
+        result.setCampBattleEndTime(configService.convertToDateTimeStr(configService.getDailyBattleEndTime()));
         result.setIsCampBattleTime(configService.checkIfEidCelebrationTime(now));
         if(now.after(configService.convertToDateTime(configService.getDailyBattleGenerateTime()))) {
             result.setCampBattleUserInfo(campBattleUserInfoList);
