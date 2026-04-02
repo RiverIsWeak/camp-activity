@@ -42,7 +42,9 @@ public class RedisKeyEnum {
 
     public static final String CAMPING_KIT_INFO = "%s:camping_kit_info_%s";
 
-    public static final String CAMP_BATTLE_USER_INFO = "%s:camp_battle_user_info_%s";
+    public static final String CAMP_BATTLE_USER_LIST = "%s:camp_battle_user_List_%s";
+
+    public static final String CAMP_BATTLE_USER_RANK_INFO = "%s:camp_battle_user_rank_info_%s";
 
     public static final String TALENT_CAMPING_INFO = "%s:talent_camping_info_%s";
 

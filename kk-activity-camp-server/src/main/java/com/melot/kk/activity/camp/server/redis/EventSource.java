@@ -305,14 +305,28 @@ public class EventSource {
         return redis.SETS.smembers(key);
     }
 
-    public static final String CAMP_BATTLE_USER_INFO = RedisKeyEnum.CAMP_BATTLE_USER_INFO;
-    public void setCampBattleUserInfo(String dayTag, Integer userId, Long score){
+    public static final String CAMP_BATTLE_USER_LIST = RedisKeyEnum.CAMP_BATTLE_USER_LIST;
+    public void setCampBattleUserList(String dayTag, Integer userId){
+        String key = String.format(CAMP_BATTLE_USER_LIST, EVENT_DESC, dayTag);
+        updateList(key, userId.toString());
+    }
+    public List<String> getCampBattleUserList(String dayTag){
+        String key = String.format(CAMP_BATTLE_USER_LIST, EVENT_DESC, dayTag);
+        return redis.LISTS.lrange(key, 0, -1);
+    }
+
+    public static final String CAMP_BATTLE_USER_INFO = RedisKeyEnum.CAMP_BATTLE_USER_RANK_INFO;
+    public void setCampBattleUserRankInfo(String dayTag, Integer userId, Long score){
         String key = String.format(CAMP_BATTLE_USER_INFO, EVENT_DESC, dayTag);
         updateZincrby(key, score, String.valueOf(userId));
     }
-    public Double getCampBattleUserInfo(String dayTag, Integer userId){
+    public Double getCampBattleUserRankInfo(String dayTag, Integer userId){
         String key = String.format(CAMP_BATTLE_USER_INFO, EVENT_DESC, dayTag);
         return redis.SORTSETS.zscore(key, userId.toString());
+    }
+    public PageResult<Set<Tuple>> getCampBattleUserRankInfoList(String dayTag, Integer pageNum, Integer pageSize){
+        String key = String.format(CAMP_BATTLE_USER_INFO, EVENT_DESC, dayTag);
+        return getSortedSetPageInfo(key, pageNum, pageSize);
     }
 
     public Set<Tuple> getCampBattleUserInfoRank(String dayTag){

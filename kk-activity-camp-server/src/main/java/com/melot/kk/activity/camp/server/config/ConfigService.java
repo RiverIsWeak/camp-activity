@@ -121,6 +121,44 @@ public class ConfigService extends ConfigServiceFactory {
     private String talentCampingComboPlayMsg;
 
 
+    @Value("${dailyBattleGiftId}")
+    private Integer dailyBattleGiftId;
+
+    @Value("${dailyBattleUserCount}")
+    private Integer dailyBattleUserCount;
+
+    @Value("${dailyBattleNeedPoints}")
+    private Integer dailyBattleNeedPoints;
+
+    @Value("${dailyBattleGenerateTime}")
+    private String dailyBattleGenerateTime;
+
+    @Value("${dailyBattleStartTime}")
+    private String dailyBattleStartTime;
+
+    @Value("${dailyBattleEndTime}")
+    private String dailyBattleEndTime;
+
+    @Value("${dailyBattleWinBeans}")
+    private Integer dailyBattleWinBeans;
+
+    @Value("${dailyBattleTieBeans}")
+    private Integer dailyBattleTieBeans;
+
+
+    @Value("${dailyBattleWinTitle}")
+    private String dailyBattleWinTitle;
+
+    @Value("${dailyBattleWinMsg}")
+    private String dailyBattleWinMsg;
+
+    @Value("${dailyBattleTieTitle}")
+    private String dailyBattleTieTitle;
+
+    @Value("${dailyBattleTieMsg}")
+    private String dailyBattleTieMsg;
+
+
     public boolean isEventTime(long time) {
         return time >= DateUtil.parse(getStartTime()).getTime() && time < DateUtil.parse(getEndTime()).getTime();
     }
@@ -151,9 +189,7 @@ public class ConfigService extends ConfigServiceFactory {
         return parse;
     }
 
-
-
-    public String convertToDateTime(String timeStr) {
+    public Date convertToDateTime(String timeStr) {
         try {
             // 获取当前日期
             Calendar today = Calendar.getInstance();
@@ -168,7 +204,16 @@ public class ConfigService extends ConfigServiceFactory {
             today.set(Calendar.MINUTE, timeCal.get(Calendar.MINUTE));
             today.set(Calendar.SECOND, 0);
 
-            return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(today.getTime());
+            return today.getTime();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String convertToDateTimeStr(String timeStr) {
+        try {
+            return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(convertToDateTime(timeStr));
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -176,14 +221,13 @@ public class ConfigService extends ConfigServiceFactory {
     }
 
     public boolean checkIfEidCelebrationTime(Date now){
-        DateTime startTime = DateUtil.parse(convertToDateTime(getBattleStartTime()));
-        DateTime endTime = DateUtil.parse(convertToDateTime(getBattleEndTime()));
+        DateTime startTime = DateUtil.parse(convertToDateTimeStr(getBattleStartTime()));
+        DateTime endTime = DateUtil.parse(convertToDateTimeStr(getBattleEndTime()));
 
         if (startTime != null && endTime != null) {
             return now.getTime() >= startTime.getTime() && now.getTime() < endTime.getTime();
         }
         return false;
     }
-
 
 }

@@ -130,10 +130,12 @@ public class CampServiceImpl implements CampService {
         result.setBeansPotInfo(beansPotMap);
         result.setCampingKitInfo(eventSource.getCampingKitInfo(userId));
         result.setTotalAdventurePoints(Math.toIntExact(adventurePoints));
-        result.setCampBattleStartTime(configService.convertToDateTime(configService.getBattleStartTime()));
-        result.setCampBattleEndTime(configService.convertToDateTime(configService.getBattleEndTime()));
+        result.setCampBattleStartTime(configService.convertToDateTimeStr(configService.getBattleStartTime()));
+        result.setCampBattleEndTime(configService.convertToDateTimeStr(configService.getBattleEndTime()));
         result.setIsCampBattleTime(configService.checkIfEidCelebrationTime(now));
-        result.setCampBattleUserInfo(campBattleUserInfoList);
+        if(now.after(configService.convertToDateTime(configService.getDailyBattleGenerateTime()))) {
+            result.setCampBattleUserInfo(campBattleUserInfoList);
+        }
         result.setTalentCampingInfo(eventSource.getTalentCampingInfo(userId));
         result.setMilestoneInfo(eventSource.getMilestoneInfo(milestoneRoundId, userId));
 
@@ -266,7 +268,14 @@ public class CampServiceImpl implements CampService {
 
         //排行榜、发奖
         utils.sendRewardHandler(userId, sendRewardList, "EID_CELEBRATION");
-        eventSource.setDailyAdventureScore(todayTag, userId, adventurePoints);
+        long dailyAdventurePoints = eventSource.setDailyAdventureScore(todayTag, userId, adventurePoints);
+        if(dailyAdventurePoints - adventurePoints < configService.getDailyBattleNeedPoints() &&
+                dailyAdventurePoints >= configService.getDailyBattleNeedPoints()){
+             if(eventSource.getCampBattleUserList(todayTag).size() <= configService.getDailyBattleUserCount()){
+                 eventSource.setCampBattleUserList(todayTag, userId);
+             }
+        }
+
         long totalAdventurePoints = eventSource.setUserInfo(userId, userInfo.adventurePoints, adventurePoints);
 
         List<MilestoneConfig> milestoneConfigs = JSONArray.parseArray(configService.getMilestoneConfig(), MilestoneConfig.class);

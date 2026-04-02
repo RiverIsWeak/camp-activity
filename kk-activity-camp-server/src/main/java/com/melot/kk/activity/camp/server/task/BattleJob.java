@@ -1,0 +1,128 @@
+package com.melot.kk.activity.camp.server.task;
+
+import com.dangdang.ddframe.job.api.ShardingContext;
+import com.dangdang.ddframe.job.api.simple.SimpleJob;
+import com.melot.kk.activity.camp.server.config.ConfigService;
+import com.melot.kk.activity.camp.server.model.domain.BaseInfo;
+import com.melot.kk.activity.camp.server.model.domain.PageResult;
+import com.melot.kk.activity.camp.server.redis.EventSource;
+import com.melot.kk.activity.camp.server.util.EventUtils;
+import com.melot.kkcore.user.service.KkUserService;
+import com.melot.module.kkrpc.annotation.RpcConsumer;
+import lombok.extern.slf4j.Slf4j;
+import org.quartz.DisallowConcurrentExecution;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import redis.clients.jedis.Tuple;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * @author yanqing.zou
+ * @date 2023-11-08 09:55
+ * Description
+ */
+@Slf4j
+@Component
+@DisallowConcurrentExecution
+public class BattleJob implements SimpleJob {
+
+    private static final Long delayTime = 3 * 60 * 1000L;
+
+    @Autowired
+    private ConfigService configService;
+
+    @Autowired
+    private EventUtils utils;
+
+    @Autowired
+    private EventSource eventSource;
+
+    @RpcConsumer(version = "1.1.9-v2")
+    private KkUserService kkUserService;
+
+
+    @Override
+    public void execute(ShardingContext shardingContext) {
+        try {
+            log.info("RoomMsgJob start.............");
+            doJob();
+            log.info("RoomMsgJob end.............");
+        } catch (Exception e) {
+            log.error("RoomMsgJob error,{}", e.toString());
+        }
+    }
+
+    private void doJob() {
+        Date now = new Date();
+        String todayTag = EventUtils.getTodayTag(now);
+        if (configService.isEventTime(now.getTime())) {
+            return;
+        }
+
+        Date dailyBattleGenerateTime = configService.convertToDateTime(configService.getDailyBattleGenerateTime());
+        Date dailyBattleStartTime = configService.convertToDateTime(configService.getDailyBattleStartTime());
+        Date dailyBattleEndTime = configService.convertToDateTime(configService.getDailyBattleEndTime());
+
+        Integer dailyBattleUserCount = configService.getDailyBattleUserCount();
+        if(now.getTime() >= dailyBattleGenerateTime.getTime() && now.getTime() <= dailyBattleGenerateTime.getTime() + delayTime){
+            List<String> campBattleUserList = eventSource.getCampBattleUserList(todayTag);
+            if(campBattleUserList.size() <= configService.getDailyBattleUserCount()){
+                PageResult<Set<Tuple>> pageResult =
+                        eventSource.getDailyAdventureRank(todayTag, 1, dailyBattleUserCount);
+                if(pageResult == null || pageResult.getT() == null){
+                    return;
+                }
+
+                for (Tuple tuple : pageResult.getT()) {
+                    String userId = tuple.getElement();
+                    if(!campBattleUserList.contains(userId)){
+                        campBattleUserList.add(userId);
+                        eventSource.setCampBattleUserList(todayTag, Integer.valueOf(userId));
+                        break;
+                    }
+                }
+            }
+        }
+
+        //结算
+        if(now.getTime() >= dailyBattleEndTime.getTime() && now.getTime() <= dailyBattleEndTime.getTime() + delayTime){
+            PageResult<Set<Tuple>> pageResult = eventSource.getCampBattleUserRankInfoList(todayTag, 1, dailyBattleUserCount);
+            if(pageResult != null && pageResult.getT() != null){
+                int top1User = 0;
+                double top1Score = 0;
+                int top2User = 0;
+                double top2Score = 0;
+
+                int rank = 0;
+                for (Tuple tuple : pageResult.getT()) {
+                    int userId = Integer.parseInt(tuple.getElement());
+                    double score = tuple.getScore();
+                    if(rank++ == 0){
+                        top1User = userId;
+                        top1Score = score;
+                    }else{
+                        top2User = userId;
+                        top2Score = score;
+                    }
+                }
+
+                if (top1Score > top2Score) {
+                    utils.sendBeans(top1User, configService.getDailyBattleWinBeans(), "DAILY_BATTLE");
+
+                    utils.sendSysNotice(top1User, configService.getDailyBattleWinTitle(), configService.getDailyBattleWinMsg());
+                }else{
+                    utils.sendBeans(top1User, configService.getDailyBattleTieBeans(), "DAILY_BATTLE");
+                    utils.sendBeans(top2User, configService.getDailyBattleTieBeans(), "DAILY_BATTLE");
+
+                    utils.sendSysNotice(top1User, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
+                    utils.sendSysNotice(top2User, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
+                }
+            }
+
+        }
+
+    }
+}

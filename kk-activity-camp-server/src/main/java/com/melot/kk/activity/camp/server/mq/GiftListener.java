@@ -80,6 +80,13 @@ public class GiftListener {
             eventSource.setBeansPotInfo(BaseInfo.DAILY_TALENT_BEANS_POT + todayTag,
                     (long) (configService.getDailyTalentGemsPotRate() * consumeMoney));
 
+
+            if(giftSendTime >= configService.convertToDateTime(configService.getDailyBattleStartTime()).getTime() &&
+                   giftSendTime < configService.convertToDateTime(configService.getDailyBattleEndTime()).getTime() &&
+                    eventSource.getCampBattleUserList(todayTag).contains(String.valueOf(receiverId))){
+                eventSource.setCampBattleUserRankInfo(todayTag, receiverId, consumeMoney);
+            }
+
             //update system profit
             eventSource.updateSysProfit(giftSendTime, consumeMoney);
 
