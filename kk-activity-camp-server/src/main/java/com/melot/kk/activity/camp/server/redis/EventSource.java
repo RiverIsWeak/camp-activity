@@ -320,9 +320,9 @@ public class EventSource {
         String key = String.format(CAMP_BATTLE_USER_INFO, EVENT_DESC, dayTag);
         updateZincrby(key, score, String.valueOf(userId));
     }
-    public Double getCampBattleUserRankInfo(String dayTag, Integer userId){
+    public Long getCampBattleUserRankInfo(String dayTag, Integer userId){
         String key = String.format(CAMP_BATTLE_USER_INFO, EVENT_DESC, dayTag);
-        return redis.SORTSETS.zscore(key, userId.toString());
+        return EventUtils.checkWhetherEmpty(redis.SORTSETS.zscore(key, userId.toString()));
     }
     public PageResult<Set<Tuple>> getCampBattleUserRankInfoList(String dayTag, Integer pageNum, Integer pageSize){
         String key = String.format(CAMP_BATTLE_USER_INFO, EVENT_DESC, dayTag);

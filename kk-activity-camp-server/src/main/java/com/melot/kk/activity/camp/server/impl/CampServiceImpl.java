@@ -101,7 +101,7 @@ public class CampServiceImpl implements CampService {
 
             RankInfo rankInfo = new RankInfo();
             rankInfo.setUserId(Integer.valueOf(battleUserId));
-            rankInfo.setUserScore(eventSource.getCampBattleUserRankInfo(todayTag, Integer.valueOf(battleUserId)).longValue());
+            rankInfo.setUserScore(eventSource.getCampBattleUserRankInfo(todayTag, Integer.parseInt(battleUserId)));
             if (userProfile != null) {
                 rankInfo.setNickname(userProfile.getNickName());
                 if (!ObjectUtil.isEmpty(userProfile.getPortrait())) {

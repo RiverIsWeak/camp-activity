@@ -1,6 +1,7 @@
 import com.alibaba.fastjson.JSON;
 import com.melot.common.melot_jedis.JedisWrapper;
 import com.melot.kk.activity.camp.api.domain.UserEventInfo;
+import com.melot.kk.activity.camp.api.service.CampService;
 import com.melot.kk.activity.camp.server.redis.EventSource;
 import com.melot.kk.activity.camp.server.task.BattleJob;
 import com.melot.kk.result.domain.Result;
@@ -32,12 +33,18 @@ public class Test {
     @Autowired
     private BattleJob battleJob;
 
+    @Autowired
+    private CampService campService;
+
 
     @org.junit.Test
     public void sendReward(){
         battleJob.execute(null);
     }
 
-
+    @org.junit.Test
+    public void getUserInfo(){
+        Result<UserEventInfo> userEventInfo = campService.getUserEventInfo(596492501);
+    }
 
 }
