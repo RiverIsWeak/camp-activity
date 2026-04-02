@@ -92,18 +92,16 @@ public class CampServiceImpl implements CampService {
         beansPotMap.put(BaseInfo.DAILY_USER_BEANS_POT + yesterdayTag, eventSource.getBeansPotInfo(BaseInfo.DAILY_USER_BEANS_POT + yesterdayTag));
         beansPotMap.put(BaseInfo.DAILY_TALENT_BEANS_POT + yesterdayTag, eventSource.getBeansPotInfo(BaseInfo.DAILY_TALENT_BEANS_POT + yesterdayTag));
 
-        Set<Tuple> campBattleUserInfoRank = eventSource.getCampBattleUserInfoRank(todayTag);
 
+        List<String> campBattleUserList = eventSource.getCampBattleUserList(todayTag);
         List<RankInfo> campBattleUserInfoList = new ArrayList<>();
-        for (Tuple tuple : campBattleUserInfoRank) {
-            int battleUserId = Integer.parseInt(tuple.getElement());
-            double score = tuple.getScore();
+        for (String battleUserId : campBattleUserList) {
 
-            UserProfile userProfile = kkUserService.getUserProfile(battleUserId);
+            UserProfile userProfile = kkUserService.getUserProfile(Integer.parseInt(battleUserId));
 
             RankInfo rankInfo = new RankInfo();
-            rankInfo.setUserId(battleUserId);
-            rankInfo.setUserScore((long) score);
+            rankInfo.setUserId(Integer.valueOf(battleUserId));
+            rankInfo.setUserScore(eventSource.getCampBattleUserRankInfo(todayTag, Integer.valueOf(battleUserId)).longValue());
             if (userProfile != null) {
                 rankInfo.setNickname(userProfile.getNickName());
                 if (!ObjectUtil.isEmpty(userProfile.getPortrait())) {
@@ -133,9 +131,8 @@ public class CampServiceImpl implements CampService {
         result.setCampBattleStartTime(configService.convertToDateTimeStr(configService.getDailyBattleStartTime()));
         result.setCampBattleEndTime(configService.convertToDateTimeStr(configService.getDailyBattleEndTime()));
         result.setIsCampBattleTime(configService.checkIfEidCelebrationTime(now));
-        if(now.after(configService.convertToDateTime(configService.getDailyBattleGenerateTime()))) {
-            result.setCampBattleUserInfo(campBattleUserInfoList);
-        }
+        result.setCampBattleUserInfo(campBattleUserInfoList);
+
         result.setTalentCampingInfo(eventSource.getTalentCampingInfo(userId));
         result.setMilestoneInfo(eventSource.getMilestoneInfo(milestoneRoundId, userId));
 
