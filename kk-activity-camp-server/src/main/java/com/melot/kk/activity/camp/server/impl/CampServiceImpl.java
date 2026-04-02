@@ -375,7 +375,7 @@ public class CampServiceImpl implements CampService {
             return new Result<>(EventCode.TALENT_POINT_NOT_ENOUGH.getCode(), EventCode.TALENT_POINT_NOT_ENOUGH.getMsg());
         }
         //扣减积分
-        eventSource.setUserInfo(userId, userInfo.gamePoints, -totalNeedPoint);
+        eventSource.setUserInfo(userId, userInfo.talentPoints, -totalNeedPoint);
 
         Map<Integer, Integer> resultMap = new HashMap<>();
         Random random = new Random();
