@@ -23,7 +23,7 @@ elastic:
         - cron: 0 0/5 * * * ?
           description: battleJob
           name: battleJob
-           overwrite: true
+          overwrite: true
     zk:
       namespace: elastic-job-lite
       serverLists: zk1.kktv2.com:2181,zk2.kktv2.com:2181,zk3.kktv2.com:2181
