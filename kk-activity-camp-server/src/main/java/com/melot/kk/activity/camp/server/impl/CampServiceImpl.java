@@ -158,7 +158,7 @@ public class CampServiceImpl implements CampService {
         result.setCampBattleEndTime(configService.convertToDateTimeStr(configService.getDailyBattleEndTime()));
         result.setIsCampBattleTime(configService.checkIfEidCelebrationTime(now));
         result.setCampBattleUserInfo(campBattleUserInfoList);
-        result.setCampBattleUserInfo(campBattleUserInfoList);
+        result.setPreCampBattleUserInfo(preCampBattleUserInfoList);
 
         result.setTalentCampingInfo(eventSource.getTalentCampingInfo(userId));
         result.setMilestoneInfo(eventSource.getMilestoneInfo(milestoneRoundId, userId));
