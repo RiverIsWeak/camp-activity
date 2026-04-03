@@ -63,7 +63,6 @@ public class BattleJob implements SimpleJob {
         }
 
         Date dailyBattleGenerateTime = configService.convertToDateTime(configService.getDailyBattleGenerateTime());
-        Date dailyBattleStartTime = configService.convertToDateTime(configService.getDailyBattleStartTime());
         Date dailyBattleEndTime = configService.convertToDateTime(configService.getDailyBattleEndTime());
 
         Integer dailyBattleUserCount = configService.getDailyBattleUserCount();

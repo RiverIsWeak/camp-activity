@@ -94,9 +94,13 @@ public class CampServiceImpl implements CampService {
 
 
         List<String> campBattleUserList = eventSource.getCampBattleUserList(todayTag);
+        List<String> preCampBattleUserList = eventSource.getCampBattleUserList(yesterdayTag);
         List<RankInfo> campBattleUserInfoList = new ArrayList<>();
-        for (String battleUserId : campBattleUserList) {
+        List<RankInfo> preCampBattleUserInfoList = new ArrayList<>();
 
+
+
+        for (String battleUserId : campBattleUserList) {
             UserProfile userProfile = kkUserService.getUserProfile(Integer.parseInt(battleUserId));
 
             RankInfo rankInfo = new RankInfo();
@@ -118,6 +122,28 @@ public class CampServiceImpl implements CampService {
             campBattleUserInfoList.add(rankInfo);
         }
 
+        for (String battleUserId : preCampBattleUserList) {
+            UserProfile userProfile = kkUserService.getUserProfile(Integer.parseInt(battleUserId));
+
+            RankInfo rankInfo = new RankInfo();
+            rankInfo.setUserId(Integer.valueOf(battleUserId));
+            rankInfo.setUserScore(eventSource.getCampBattleUserRankInfo(yesterdayTag, Integer.parseInt(battleUserId)));
+            if (userProfile != null) {
+                rankInfo.setNickname(userProfile.getNickName());
+                if (!ObjectUtil.isEmpty(userProfile.getPortrait())) {
+                    rankInfo.setPortrait(configService.getHttpUrl() + userProfile.getPortrait() + "!128");
+                }
+                if (!ObjectUtil.isEmpty(userProfile.getUserLevel())) {
+                    rankInfo.setUserLevel(userProfile.getUserLevel());
+                }
+                if (!ObjectUtils.isEmpty(userProfile.getActorLevel())) {
+                    rankInfo.setActorLevel(userProfile.getActorLevel());
+                }
+            }
+
+            preCampBattleUserInfoList.add(rankInfo);
+        }
+
         //获取MILESTONE round
         List<MilestoneConfig> milestoneConfigs = JSONArray.parseArray(configService.getMilestoneConfig(), MilestoneConfig.class);
         int milestoneRoundId = (int) (adventurePoints / milestoneConfigs.get(milestoneConfigs.size() - 1).getAdventurePoints());
@@ -131,6 +157,7 @@ public class CampServiceImpl implements CampService {
         result.setCampBattleStartTime(configService.convertToDateTimeStr(configService.getDailyBattleStartTime()));
         result.setCampBattleEndTime(configService.convertToDateTimeStr(configService.getDailyBattleEndTime()));
         result.setIsCampBattleTime(configService.checkIfEidCelebrationTime(now));
+        result.setCampBattleUserInfo(campBattleUserInfoList);
         result.setCampBattleUserInfo(campBattleUserInfoList);
 
         result.setTalentCampingInfo(eventSource.getTalentCampingInfo(userId));
