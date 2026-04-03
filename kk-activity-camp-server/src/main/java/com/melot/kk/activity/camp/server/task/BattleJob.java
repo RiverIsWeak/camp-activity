@@ -29,7 +29,7 @@ import java.util.Set;
 @DisallowConcurrentExecution
 public class BattleJob implements SimpleJob {
 
-    private static final Long delayTime = 3 * 60 * 1000L;
+    private static final Long delayTime = 5 * 60 * 1000L;
 
     @Autowired
     private ConfigService configService;
@@ -68,7 +68,7 @@ public class BattleJob implements SimpleJob {
         Integer dailyBattleUserCount = configService.getDailyBattleUserCount();
         if(now.getTime() >= dailyBattleGenerateTime.getTime() && now.getTime() <= dailyBattleGenerateTime.getTime() + delayTime){
             List<String> campBattleUserList = eventSource.getCampBattleUserList(todayTag);
-            if(campBattleUserList.size() <= configService.getDailyBattleUserCount()){
+            if(campBattleUserList.size() < configService.getDailyBattleUserCount()){
                 PageResult<Set<Tuple>> pageResult =
                         eventSource.getDailyAdventureRank(todayTag, 1, dailyBattleUserCount);
                 if(pageResult == null || pageResult.getT() == null){
