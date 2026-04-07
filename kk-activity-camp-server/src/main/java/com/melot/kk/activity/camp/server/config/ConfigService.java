@@ -173,6 +173,33 @@ public class ConfigService extends ConfigServiceFactory {
     @Value("${dailyBattleTieMsg}")
     private String dailyBattleTieMsg;
 
+    @Value("${dailyRewardConfig}")
+    private String dailyRewardConfig;
+
+    @Value("${dailyRankTitle}")
+    private String dailyRankTitle;
+
+    @Value("${dailyRankMsg}")
+    private String dailyRankMsg;
+
+    @Value("${dailyTalentRewardConfig}")
+    private String dailyTalentRewardConfig;
+
+    @Value("${dailyTalentRankTitle}")
+    private String dailyTalentRankTitle;
+
+    @Value("${dailyTalentRankMsg}")
+    private String dailyTalentRankMsg;
+
+    @Value("${dailyGameRewardConfig}")
+    private String dailyGameRewardConfig;
+
+    @Value("${dailyGameRankTitle}")
+    private String dailyGameRankTitle;
+
+    @Value("${dailyGameRankMsg}")
+    private String dailyGameRankMsg;
+
 
     public boolean isEventTime(long time) {
         return time >= DateUtil.parse(getStartTime()).getTime() && time < DateUtil.parse(getEndTime()).getTime();

@@ -4,6 +4,7 @@ import com.melot.kk.activity.camp.api.domain.UserEventInfo;
 import com.melot.kk.activity.camp.api.service.CampService;
 import com.melot.kk.activity.camp.server.redis.EventSource;
 import com.melot.kk.activity.camp.server.task.BattleJob;
+import com.melot.kk.activity.camp.server.task.RewardJob;
 import com.melot.kk.result.domain.Result;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,9 @@ public class Test {
     @Autowired
     private CampService campService;
 
+    @Autowired
+    private RewardJob rewardJob;
+
 
     @org.junit.Test
     public void sendReward(){
@@ -45,6 +49,12 @@ public class Test {
     @org.junit.Test
     public void getUserInfo(){
         Result<UserEventInfo> userEventInfo = campService.getUserEventInfo(596492501);
+    }
+
+
+    @org.junit.Test
+    public void rewardJob(){
+        rewardJob.execute(null);
     }
 
 }
