@@ -83,6 +83,7 @@ public class CampServiceImpl implements CampService {
         Long talentPoints = allUserInfo.get(userInfo.talentPoints);
         Long adventurePoints = allUserInfo.get(userInfo.adventurePoints);
 
+
         Map<String, Long> beansPotMap = new HashMap<>(10);
         beansPotMap.put(BaseInfo.DAILY_ADVENTURE_BEANS_POT + todayTag, eventSource.getBeansPotInfo(BaseInfo.DAILY_ADVENTURE_BEANS_POT + todayTag));
         beansPotMap.put(BaseInfo.DAILY_USER_BEANS_POT + todayTag, eventSource.getBeansPotInfo(BaseInfo.DAILY_USER_BEANS_POT + todayTag));
@@ -153,6 +154,7 @@ public class CampServiceImpl implements CampService {
         result.setTalentPoints(talentPoints);
         result.setBeansPotInfo(beansPotMap);
         result.setCampingKitInfo(eventSource.getCampingKitInfo(userId));
+        result.setDailyAdventurePoints(Math.toIntExact(eventSource.getDailyAdventureScore(todayTag, userId)));
         result.setTotalAdventurePoints(Math.toIntExact(adventurePoints));
         result.setCampBattleStartTime(configService.convertToDateTimeStr(configService.getDailyBattleStartTime()));
         result.setCampBattleEndTime(configService.convertToDateTimeStr(configService.getDailyBattleEndTime()));
@@ -317,9 +319,10 @@ public class CampServiceImpl implements CampService {
                 if(i == totalRound && tempAdventurePoints < milestoneConfig.getAdventurePoints()){
                     break;
                 }
-                if((i < totalRound || tempAdventurePoints > milestoneConfig.getAdventurePoints()) && !milestoneInfo.contains(index)){
+                if((i < totalRound || tempAdventurePoints > milestoneConfig.getAdventurePoints()) && !milestoneInfo.contains(index.toString())){
                     mileStoneId = index;
                     eventSource.setMilestoneInfo(i, userId, index);
+                    milestoneInfo.add(String.valueOf(index));
                     bonus += milestoneConfig.getBeans();
                 }
             }
@@ -389,7 +392,6 @@ public class CampServiceImpl implements CampService {
         Date now = new Date();
         String todayTag = EventUtils.getTodayTag(now);
         UserInfo userInfo = new UserInfo();
-
 
         //判断积分
         int totalNeedPoint = configService.getTalentCampingNeedPoints() * playCount;

@@ -27,6 +27,8 @@ public class UserEventInfo implements Serializable {
 
     private Set<String> campingKitInfo;
 
+    private Integer dailyAdventurePoints;
+
     private Integer totalAdventurePoints;
 
     private String campBattleStartTime;
@@ -42,5 +44,6 @@ public class UserEventInfo implements Serializable {
     private Map<String, String> talentCampingInfo;
 
     private Set<String> milestoneInfo;
+
 
 }
