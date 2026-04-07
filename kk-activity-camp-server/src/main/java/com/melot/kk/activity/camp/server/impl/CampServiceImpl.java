@@ -481,10 +481,10 @@ public class CampServiceImpl implements CampService {
             } } else {
             if(totalGems > 0){
                 utils.sendSysNotice(userId, configService.getTalentCampingComboPlayBonusTitle(),
-                        String.format(configService.getTalentCampingComboPlayBonusMsg(), campingItemName, rewardMsg));
+                        String.format(configService.getTalentCampingComboPlayBonusMsg(), campingItemName, rewardMsg, bonusName, totalGems));
             }else{
                 utils.sendSysNotice(userId, configService.getTalentCampingComboPlayTitle(),
-                        String.format(configService.getTalentCampingComboPlayMsg(), campingItemName, rewardMsg, bonusName, totalGems));
+                        String.format(configService.getTalentCampingComboPlayMsg(), campingItemName, rewardMsg));
             }
 
         }
