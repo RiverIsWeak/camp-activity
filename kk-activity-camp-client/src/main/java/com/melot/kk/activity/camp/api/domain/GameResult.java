@@ -27,4 +27,6 @@ public class GameResult implements Serializable {
     private Map<Integer, Integer> talentCampingResultMap;
 
     private String campingItemName;
+
+    private Integer totalBonus;
 }

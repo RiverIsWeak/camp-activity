@@ -426,8 +426,12 @@ public class CampServiceImpl implements CampService {
         String campingItemName = "";
         String firstItemName = "";
         StringBuilder sb = new StringBuilder();
+        StringBuilder bonusItemName = new StringBuilder();
+        int totalGems = 0;
         for (Map.Entry<Integer, Integer> entry : resultMap.entrySet()) {
             Integer itemId = entry.getKey();
+            Integer value = entry.getValue();
+
             firstItemName = configService.getTalentCampingNameList().get(itemId - 1);
             sb.append(configService.getTalentCampingNameList().get(itemId - 1)).append(" ")
                     .append(entry.getValue()).append(" times").append(" + ");
@@ -436,8 +440,14 @@ public class CampServiceImpl implements CampService {
             DrawMethodResultDTO gameResult = DrawUtil.getDrawResult(gameRewardsConfig.get(itemId - 1), entry.getValue());
             totalSendRewardList = EventUtils.mergeTwoRewardListByDesc(totalSendRewardList, gameResult.getSendRewardList());
 
-            //todo
-            long total = eventSource.setTalentCampingInfo(String.valueOf(userId), entry.getKey(), entry.getValue());
+            long total = eventSource.setTalentCampingInfo(String.valueOf(userId), itemId, value);
+            int completeTimes = (int) (total / configService.getTalentCampingItemRequired()
+                                - (total - value) / configService.getTalentCampingItemRequired());
+            if(completeTimes > 0){
+                totalGems += completeTimes * configService.getTalentCampingItemGems();
+                sb.append(completeTimes * configService.getTalentCampingItemRequired()).append(" ").append(configService.getTalentCampingNameList().get(itemId - 1))
+                        .append(" + ");
+            }
         }
 
         if (sb.length() > 3) {
@@ -449,25 +459,37 @@ public class CampServiceImpl implements CampService {
 
         //排行榜、发奖
         utils.sendRewardHandler(userId, totalSendRewardList, "TALENT_CAMPING");
-
-
+        if(totalGems > 0) {
+            utils.sendGems(userId, totalGems, "BONUS");
+        }
         //winner榜
         String key = String.format(TickerTapeKeyEnum.TICKER_TAPE_TALENT_CAMPING, EventSource.EVENT_DESC);
         utils.addWinnerRank(key, userId, playCount, JSON.toJSONString(Collections.singletonList(totalSendRewardList)));
 
 
         if (playCount == 1) {
-            utils.sendSysNotice(userId, configService.getTalentCampingSinglePlayTitle(),
-                    String.format(configService.getTalentCampingSinglePlayMsg(), firstItemName, rewardMsg));
-        } else {
-            utils.sendSysNotice(userId, configService.getTalentCampingComboPlayTitle(),
-                    String.format(configService.getTalentCampingComboPlayMsg(), campingItemName, rewardMsg));
+            if(totalGems > 0){
+                utils.sendSysNotice(userId, configService.getTalentCampingSinglePlayBonusTitle(),
+                        String.format(configService.getTalentCampingSinglePlayBonusMsg(), firstItemName, rewardMsg, firstItemName));
+            }else {
+                utils.sendSysNotice(userId, configService.getTalentCampingSinglePlayTitle(),
+                        String.format(configService.getTalentCampingSinglePlayMsg(), firstItemName, rewardMsg));
+            } } else {
+            if(totalGems > 0){
+                utils.sendSysNotice(userId, configService.getTalentCampingComboPlayBonusTitle(),
+                        String.format(configService.getTalentCampingComboPlayBonusMsg(), campingItemName, rewardMsg));
+            }else{
+                utils.sendSysNotice(userId, configService.getTalentCampingComboPlayTitle(),
+                        String.format(configService.getTalentCampingComboPlayMsg(), campingItemName, rewardMsg, , totalGems));
+            }
+
         }
 
         Map<String, String> recordMap = new HashMap<>();
         recordMap.put("playCount", String.valueOf(playCount));
         recordMap.put("resultMap", JSON.toJSONString(resultMap));
         recordMap.put("campingItemName", campingItemName);
+        recordMap.put("totalBonus", String.valueOf(totalGems));
         utils.addRecord(userId,
                 new Date(),
                 RecordType.TALENT_CAMPING,
@@ -477,6 +499,7 @@ public class CampServiceImpl implements CampService {
         Map<String, Object> insertMap = new HashMap<>();
         insertMap.put("type", "TALENT_CAMPING");
         insertMap.put("playCount", playCount);
+        insertMap.put("totalBonus", totalGems);
         insertMap.put("resultMap", JSON.toJSONString(resultMap));
         insertMap.put("reward", JSON.toJSONString(totalSendRewardList));
         RewardUtil.insertUserJoinRecord(userId, JSON.toJSONString(insertMap));
@@ -486,6 +509,7 @@ public class CampServiceImpl implements CampService {
         gameResult1.setRewardContent(rewardMsg);
         gameResult1.setTalentCampingResultMap(resultMap);
         gameResult1.setCampingItemName(campingItemName);
+        gameResult1.setTotalBonus(totalGems);
 
         return Result.success(gameResult1);
     }

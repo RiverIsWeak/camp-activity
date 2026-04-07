@@ -117,6 +117,24 @@ public class ConfigService extends ConfigServiceFactory {
     @Value("${talentCampingComboPlayMsg}")
     private String talentCampingComboPlayMsg;
 
+    @Value("${talentCampingItemRequired}")
+    private Integer talentCampingItemRequired;
+
+    @Value("${talentCampingItemGems}")
+    private Integer talentCampingItemGems;
+
+    @Value("${talentCampingSinglePlayBonusTitle}")
+    private String talentCampingSinglePlayBonusTitle;
+
+    @Value("${talentCampingSinglePlayBonusMsg}")
+    private String talentCampingSinglePlayBonusMsg;
+
+    @Value("${talentCampingComboPlayBonusTitle}")
+    private String talentCampingComboPlayBonusTitle;
+
+    @Value("${talentCampingComboPlayBonusMsg}")
+    private String talentCampingComboPlayBonusMsg;
+
 
     @Value("${dailyBattleGiftId}")
     private Integer dailyBattleGiftId;
