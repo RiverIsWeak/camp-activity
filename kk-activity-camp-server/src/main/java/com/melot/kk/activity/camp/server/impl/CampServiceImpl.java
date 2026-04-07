@@ -445,13 +445,17 @@ public class CampServiceImpl implements CampService {
                                 - (total - value) / configService.getTalentCampingItemRequired());
             if(completeTimes > 0){
                 totalGems += completeTimes * configService.getTalentCampingItemGems();
-                sb.append(completeTimes * configService.getTalentCampingItemRequired()).append(" ").append(configService.getTalentCampingNameList().get(itemId - 1))
+                bonusItemName.append(completeTimes * configService.getTalentCampingItemRequired()).append(" ").append(configService.getTalentCampingNameList().get(itemId - 1))
                         .append(" + ");
             }
         }
 
         if (sb.length() > 3) {
             campingItemName = sb.substring(0, sb.length() - 3);
+        }
+        String bonusName = "";
+        if (bonusItemName.length() > 3) {
+            bonusName = bonusItemName.substring(0, bonusItemName.length() - 3);
         }
 
         String rewardMsg = EventUtils.generateRewardMsg(totalSendRewardList);
@@ -480,7 +484,7 @@ public class CampServiceImpl implements CampService {
                         String.format(configService.getTalentCampingComboPlayBonusMsg(), campingItemName, rewardMsg));
             }else{
                 utils.sendSysNotice(userId, configService.getTalentCampingComboPlayTitle(),
-                        String.format(configService.getTalentCampingComboPlayMsg(), campingItemName, rewardMsg, , totalGems));
+                        String.format(configService.getTalentCampingComboPlayMsg(), campingItemName, rewardMsg, bonusName, totalGems));
             }
 
         }
