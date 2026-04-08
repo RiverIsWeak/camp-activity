@@ -438,7 +438,7 @@ public class CampServiceImpl implements CampService {
             sb.append(configService.getTalentCampingNameList().get(itemId - 1)).append(" ")
                     .append(entry.getValue()).append(" times").append(" + ");
 
-            List<DrawGameDTO> gameRewardsConfig = JSONArray.parseArray(configService.getCampExploreGameConfig(), DrawGameDTO.class);
+            List<DrawGameDTO> gameRewardsConfig = JSONArray.parseArray(configService.getTalentCampingGameConfig(), DrawGameDTO.class);
             DrawMethodResultDTO gameResult = DrawUtil.getDrawResult(gameRewardsConfig.get(itemId - 1), entry.getValue());
             totalSendRewardList = EventUtils.mergeTwoRewardListByDesc(totalSendRewardList, gameResult.getSendRewardList());
 
