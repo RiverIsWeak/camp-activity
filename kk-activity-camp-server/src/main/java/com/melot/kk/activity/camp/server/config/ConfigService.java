@@ -160,6 +160,11 @@ public class ConfigService extends ConfigServiceFactory {
     @Value("${dailyBattleTieBeans}")
     private Integer dailyBattleTieBeans;
 
+    @Value("${dailyBattleStartTitle}")
+    private String dailyBattleStartTitle;
+
+    @Value("${dailyBattleStartMsg}")
+    private String dailyBattleStartMsg;
 
     @Value("${dailyBattleWinTitle}")
     private String dailyBattleWinTitle;

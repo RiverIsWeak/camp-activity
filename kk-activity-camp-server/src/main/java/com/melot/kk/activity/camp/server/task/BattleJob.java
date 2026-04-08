@@ -80,8 +80,12 @@ public class BattleJob implements SimpleJob {
                     if(!campBattleUserList.contains(userId) && campBattleUserList.size() < dailyBattleUserCount){
                         campBattleUserList.add(userId);
                         eventSource.setCampBattleUserList(todayTag, Integer.valueOf(userId));
-                        break;
                     }
+                }
+                //系统消息
+                for (String userId : campBattleUserList) {
+                    utils.sendSysNotice(Integer.parseInt(userId)
+                            , configService.getDailyBattleStartTitle(), configService.getDailyBattleStartMsg());
                 }
             }
         }
