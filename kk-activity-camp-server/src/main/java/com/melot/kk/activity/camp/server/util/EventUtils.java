@@ -54,6 +54,9 @@ public class EventUtils {
     private RedEnvelopersService redEnvelopersService;
 
     public void sendBeans(int userId, int beansCount, String desc){
+        if(beansCount <= 0){
+            return;
+        }
         RewardUtil.sendBeans(userId, beansCount, desc);
         eventSource.updateSysProfit(System.currentTimeMillis(), -beansCount);
     }

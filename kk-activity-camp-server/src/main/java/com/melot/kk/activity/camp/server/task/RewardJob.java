@@ -107,10 +107,10 @@ public class RewardJob implements SimpleJob {
 
             List<RewardDTO> rewardList = dailyRewardRankConfig.getRewardList();
             String rewardMsg = EventUtils.generateRewardMsg(rewardList);
-            utils.sendRewardHandler(userId, rewardList, "DAILY_USER");
+            utils.sendRewardHandler(userId, rewardList, "DAILY_GAME");
 
-            utils.sendSysNotice(userId, configService.getDailyRankTitle(),
-                    String.format(configService.getDailyRankMsg(), rank, sendBeans, rewardMsg));
+            utils.sendSysNotice(userId, configService.getDailyGameRankTitle(),
+                    String.format(configService.getDailyGameRankMsg(), rank, sendBeans, rewardMsg));
 
             log.info("sendDailyGameReward success: userId:{}, sendBeans:{}", userId, sendBeans);
             Map<String, Object> insertMap = new HashMap<>();
