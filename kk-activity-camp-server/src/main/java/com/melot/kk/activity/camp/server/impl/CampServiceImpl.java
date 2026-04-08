@@ -295,9 +295,10 @@ public class CampServiceImpl implements CampService {
         //排行榜、发奖
         utils.sendRewardHandler(userId, sendRewardList, "EID_CELEBRATION");
         long dailyAdventurePoints = eventSource.setDailyAdventureScore(todayTag, userId, adventurePoints);
-        if(dailyAdventurePoints - adventurePoints < configService.getDailyBattleNeedPoints() &&
-                dailyAdventurePoints >= configService.getDailyBattleNeedPoints()){
-             if(eventSource.getCampBattleUserList(todayTag).size() <= configService.getDailyBattleUserCount()){
+        if(now.getTime() < configService.convertToDateTime(configService.getDailyBattleGenerateTime()).getTime()
+                && dailyAdventurePoints - adventurePoints < configService.getDailyBattleNeedPoints()
+                && dailyAdventurePoints >= configService.getDailyBattleNeedPoints()){
+             if(eventSource.getCampBattleUserList(todayTag).size() < configService.getDailyBattleUserCount()){
                  eventSource.setCampBattleUserList(todayTag, userId);
              }
         }

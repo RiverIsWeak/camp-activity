@@ -68,7 +68,7 @@ public class BattleJob implements SimpleJob {
         Integer dailyBattleUserCount = configService.getDailyBattleUserCount();
         if(now.getTime() >= dailyBattleGenerateTime.getTime() && now.getTime() <= dailyBattleGenerateTime.getTime() + delayTime){
             List<String> campBattleUserList = eventSource.getCampBattleUserList(todayTag);
-            if(campBattleUserList.size() < configService.getDailyBattleUserCount()){
+            if(campBattleUserList.size() < dailyBattleUserCount){
                 PageResult<Set<Tuple>> pageResult =
                         eventSource.getDailyAdventureRank(todayTag, 1, dailyBattleUserCount);
                 if(pageResult == null || pageResult.getT() == null){
