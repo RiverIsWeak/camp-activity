@@ -92,6 +92,10 @@ public class BattleJob implements SimpleJob {
 
         //结算
         if(now.getTime() >= dailyBattleEndTime.getTime() && now.getTime() <= dailyBattleEndTime.getTime() + delayTime){
+            List<String> campBattleUserList = eventSource.getCampBattleUserList(todayTag);
+            int user1 = Integer.parseInt(campBattleUserList.get(0));
+            int user2 = Integer.parseInt(campBattleUserList.get(1));
+
             PageResult<Set<Tuple>> pageResult = eventSource.getCampBattleUserRankInfoList(todayTag, 1, dailyBattleUserCount);
             if(pageResult != null && pageResult.getT() != null){
                 int top1User = 0;
@@ -117,12 +121,30 @@ public class BattleJob implements SimpleJob {
 
                     utils.sendSysNotice(top1User, configService.getDailyBattleWinTitle(), configService.getDailyBattleWinMsg());
                 }else{
+                    if(top1User == 0){
+                        top1User = user1;
+                        top2User = user2;
+                    }else if(top2User == 0){
+                        if(top1User == user1){
+                            top2User = user2;
+                        }else{
+                            top2User = user1;
+                        }
+                    }
+
                     utils.sendBeans(top1User, configService.getDailyBattleTieBeans(), "DAILY_BATTLE");
                     utils.sendBeans(top2User, configService.getDailyBattleTieBeans(), "DAILY_BATTLE");
 
                     utils.sendSysNotice(top1User, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
                     utils.sendSysNotice(top2User, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
                 }
+            }else{
+                utils.sendBeans(user1, configService.getDailyBattleTieBeans(), "DAILY_BATTLE");
+                utils.sendBeans(user2, configService.getDailyBattleTieBeans(), "DAILY_BATTLE");
+
+                utils.sendSysNotice(user1, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
+                utils.sendSysNotice(user2, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
+
             }
 
         }
