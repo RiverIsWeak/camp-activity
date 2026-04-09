@@ -267,9 +267,7 @@ public class CampServiceImpl implements CampService {
         String todayTag = EventUtils.getTodayTag(now);
         UserInfo userInfo = new UserInfo();
 
-
         List<String> campingExploreConfig = configService.getCampAreaNameList();
-
 
         List<DrawGameDTO> gameRewardsConfig = JSONArray.parseArray(configService.getCampExploreGameConfig(), DrawGameDTO.class);
         DrawGameDTO drawGameDTO = gameRewardsConfig.get(gameIndex - 1);
@@ -293,7 +291,7 @@ public class CampServiceImpl implements CampService {
         int adventurePoints = configService.getCampExploreAdventurePoints().get(gameIndex - 1) * playCount;
 
         //排行榜、发奖
-        utils.sendRewardHandler(userId, sendRewardList, "EID_CELEBRATION");
+        utils.sendRewardHandler(userId, sendRewardList, "GAME_EXPLORE");
         long dailyAdventurePoints = eventSource.setDailyAdventureScore(todayTag, userId, adventurePoints);
         if(now.getTime() < configService.convertToDateTime(configService.getDailyBattleGenerateTime()).getTime()
                 && dailyAdventurePoints - adventurePoints < configService.getDailyBattleNeedPoints()
@@ -325,6 +323,15 @@ public class CampServiceImpl implements CampService {
                     eventSource.setMilestoneInfo(i, userId, index);
                     milestoneInfo.add(String.valueOf(index));
                     bonus += milestoneConfig.getBeans();
+
+                    Map<String, String> recordMap = new HashMap<>();
+                    recordMap.put("mileStoneId", String.valueOf(mileStoneId));
+                    recordMap.put("beans", String.valueOf(milestoneConfig.getBeans()));
+                    utils.addRecord(userId,
+                            new Date(),
+                            RecordType.EXPLORE,
+                            JSON.toJSONString(recordMap),
+                            JSON.toJSONString(sendRewardList));
                 }
             }
         }
