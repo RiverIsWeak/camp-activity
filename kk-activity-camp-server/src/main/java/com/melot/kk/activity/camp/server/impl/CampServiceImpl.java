@@ -329,7 +329,7 @@ public class CampServiceImpl implements CampService {
                     recordMap.put("beans", String.valueOf(milestoneConfig.getBeans()));
                     utils.addRecord(userId,
                             new Date(),
-                            RecordType.EXPLORE,
+                            RecordType.MILESTONE,
                             JSON.toJSONString(recordMap),
                             JSON.toJSONString(sendRewardList));
                 }
