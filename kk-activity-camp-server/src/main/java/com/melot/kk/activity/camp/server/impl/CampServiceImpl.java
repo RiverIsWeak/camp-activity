@@ -526,7 +526,6 @@ public class CampServiceImpl implements CampService {
         gameResult1.setTalentCampingResultMap(resultMap);
         gameResult1.setCampingItemName(campingItemName);
         gameResult1.setTotalBonus(totalGems);
-        gameResult1.set
 
         return Result.success(gameResult1);
     }
