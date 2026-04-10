@@ -392,6 +392,8 @@ public class CampServiceImpl implements CampService {
         gameResult1.setRewardList(sendRewardList);
         gameResult1.setRewardContent(rewardMsg);
         gameResult1.setAdventurePoints(adventurePoints);
+        gameResult1.setTotalBonus(bonus);
+        gameResult1.setMilestoneId(mileStoneId);
 
         return Result.success(gameResult1);
     }
@@ -524,6 +526,7 @@ public class CampServiceImpl implements CampService {
         gameResult1.setTalentCampingResultMap(resultMap);
         gameResult1.setCampingItemName(campingItemName);
         gameResult1.setTotalBonus(totalGems);
+        gameResult1.set
 
         return Result.success(gameResult1);
     }

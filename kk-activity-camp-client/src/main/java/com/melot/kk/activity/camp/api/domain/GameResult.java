@@ -29,4 +29,6 @@ public class GameResult implements Serializable {
     private String campingItemName;
 
     private Integer totalBonus;
+
+    private Integer milestoneId;
 }
