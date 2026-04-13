@@ -1,5 +1,6 @@
 package com.melot.kk.activity.camp.server.impl;
 
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -148,7 +149,7 @@ public class CampServiceImpl implements CampService {
         }
 
         List<RankInfo> latestBattleWinnerList = preCampBattleUserInfoList;
-        if(now.after(configService.convertToDateTime(battleEndTime))){
+        if(now.after(DateUtil.parse(battleEndTime))){
             latestBattleWinnerList = campBattleUserInfoList;
         }
 
