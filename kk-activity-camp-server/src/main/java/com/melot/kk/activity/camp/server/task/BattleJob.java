@@ -1,7 +1,9 @@
 package com.melot.kk.activity.camp.server.task;
 
+import com.alibaba.fastjson.JSON;
 import com.dangdang.ddframe.job.api.ShardingContext;
 import com.dangdang.ddframe.job.api.simple.SimpleJob;
+import com.melot.kk.activity.base.util.utils.RewardUtil;
 import com.melot.kk.activity.camp.server.config.ConfigService;
 import com.melot.kk.activity.camp.server.model.domain.BaseInfo;
 import com.melot.kk.activity.camp.server.model.domain.PageResult;
@@ -15,9 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import redis.clients.jedis.Tuple;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * @author yanqing.zou
@@ -66,18 +66,18 @@ public class BattleJob implements SimpleJob {
         Date dailyBattleEndTime = configService.convertToDateTime(configService.getDailyBattleEndTime());
 
         Integer dailyBattleUserCount = configService.getDailyBattleUserCount();
-        if(now.getTime() >= dailyBattleGenerateTime.getTime() && now.getTime() <= dailyBattleGenerateTime.getTime() + delayTime){
+        if (now.getTime() >= dailyBattleGenerateTime.getTime() && now.getTime() <= dailyBattleGenerateTime.getTime() + delayTime) {
             List<String> campBattleUserList = eventSource.getCampBattleUserList(todayTag);
-            if(campBattleUserList.size() < dailyBattleUserCount){
+            if (campBattleUserList.size() < dailyBattleUserCount) {
                 PageResult<Set<Tuple>> pageResult =
                         eventSource.getDailyAdventureRank(todayTag, 1, dailyBattleUserCount);
-                if(pageResult == null || pageResult.getT() == null){
+                if (pageResult == null || pageResult.getT() == null) {
                     return;
                 }
 
                 for (Tuple tuple : pageResult.getT()) {
                     String userId = tuple.getElement();
-                    if(!campBattleUserList.contains(userId) && campBattleUserList.size() < dailyBattleUserCount){
+                    if (!campBattleUserList.contains(userId) && campBattleUserList.size() < dailyBattleUserCount) {
                         campBattleUserList.add(userId);
                         eventSource.setCampBattleUserList(todayTag, Integer.valueOf(userId));
                     }
@@ -91,16 +91,18 @@ public class BattleJob implements SimpleJob {
         }
 
         //结算
-        if(now.getTime() >= dailyBattleEndTime.getTime() && now.getTime() <= dailyBattleEndTime.getTime() + delayTime){
+        if (now.getTime() >= dailyBattleEndTime.getTime() && now.getTime() <= dailyBattleEndTime.getTime() + delayTime) {
             if (eventSource.setLockJob("BATTLE_REWARD_" + todayTag) > 1) {
                 return;
             }
+            log.info("settle battle start");
+
             List<String> campBattleUserList = eventSource.getCampBattleUserList(todayTag);
             int user1 = Integer.parseInt(campBattleUserList.get(0));
             int user2 = Integer.parseInt(campBattleUserList.get(1));
 
             PageResult<Set<Tuple>> pageResult = eventSource.getCampBattleUserRankInfoList(todayTag, 1, dailyBattleUserCount);
-            if(pageResult != null && pageResult.getT() != null){
+            if (pageResult != null && pageResult.getT() != null) {
                 int top1User = 0;
                 double top1Score = 0;
                 int top2User = 0;
@@ -110,10 +112,10 @@ public class BattleJob implements SimpleJob {
                 for (Tuple tuple : pageResult.getT()) {
                     int userId = Integer.parseInt(tuple.getElement());
                     double score = tuple.getScore();
-                    if(rank++ == 0){
+                    if (rank++ == 0) {
                         top1User = userId;
                         top1Score = score;
-                    }else{
+                    } else {
                         top2User = userId;
                         top2Score = score;
                     }
@@ -123,14 +125,14 @@ public class BattleJob implements SimpleJob {
                     utils.sendBeans(top1User, configService.getDailyBattleWinBeans(), "DAILY_BATTLE");
 
                     utils.sendSysNotice(top1User, configService.getDailyBattleWinTitle(), configService.getDailyBattleWinMsg());
-                }else{
-                    if(top1User == 0){
+                } else {
+                    if (top1User == 0) {
                         top1User = user1;
                         top2User = user2;
-                    }else if(top2User == 0){
-                        if(top1User == user1){
+                    } else if (top2User == 0) {
+                        if (top1User == user1) {
                             top2User = user2;
-                        }else{
+                        } else {
                             top2User = user1;
                         }
                     }
@@ -141,15 +143,18 @@ public class BattleJob implements SimpleJob {
                     utils.sendSysNotice(top1User, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
                     utils.sendSysNotice(top2User, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
                 }
-            }else{
+
+                log.info("settle battle: top1User:{}, top2User:{}, top1Score:{}, top2Score:{} ", top1User, top2User, top1Score, top2Score);
+
+            } else {
+                log.info("settle battle tie: user1:{}, user2:{}", user1, user2);
+
                 utils.sendBeans(user1, configService.getDailyBattleTieBeans(), "DAILY_BATTLE");
                 utils.sendBeans(user2, configService.getDailyBattleTieBeans(), "DAILY_BATTLE");
 
                 utils.sendSysNotice(user1, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
                 utils.sendSysNotice(user2, configService.getDailyBattleTieTitle(), configService.getDailyBattleTieMsg());
-
             }
-
         }
     }
 }
