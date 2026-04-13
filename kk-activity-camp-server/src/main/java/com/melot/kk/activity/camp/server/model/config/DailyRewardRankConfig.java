@@ -17,6 +17,8 @@ public class DailyRewardRankConfig {
 
     private Double rate;
 
+    private Long target;
+
     private List<RewardDTO> rewardList;
 
     private String title;

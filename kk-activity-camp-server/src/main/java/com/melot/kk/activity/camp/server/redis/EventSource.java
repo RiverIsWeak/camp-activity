@@ -101,6 +101,10 @@ public class EventSource {
         Double score = redis.SORTSETS.zscore(key, userId.toString());
         return score == null ? 0L : score.longValue();
     }
+    public PageResult<Set<Tuple>> getBeansTotalReceivedRank(Integer pageNum, Integer pageSize) {
+        String key = String.format(BEANS_TOTAL_RECEIVE, EVENT_DESC);
+        return getSortedSetPageInfo(key, pageNum, pageSize);
+    }
 
     private static final String BEANS_DAILY_SEND = RedisKeyEnum.BEANS_DAILY_SEND;
     public long setBeansDailySend(String dayTag, Integer userId, long beans) {

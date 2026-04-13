@@ -4,6 +4,7 @@ import com.melot.kk.activity.camp.api.domain.UserEventInfo;
 import com.melot.kk.activity.camp.api.service.CampService;
 import com.melot.kk.activity.camp.server.redis.EventSource;
 import com.melot.kk.activity.camp.server.task.BattleJob;
+import com.melot.kk.activity.camp.server.task.OverallRewardJob;
 import com.melot.kk.activity.camp.server.task.RewardJob;
 import com.melot.kk.result.domain.Result;
 import org.junit.runner.RunWith;
@@ -40,6 +41,9 @@ public class Test {
     @Autowired
     private RewardJob rewardJob;
 
+    @Autowired
+    private OverallRewardJob overallRewardJob;
+
 
     @org.junit.Test
     public void sendReward(){
@@ -55,6 +59,11 @@ public class Test {
     @org.junit.Test
     public void rewardJob(){
         rewardJob.execute(null);
+    }
+
+    @org.junit.Test
+    public void sendAllReward(){
+        overallRewardJob.execute(null);
     }
 
 }
