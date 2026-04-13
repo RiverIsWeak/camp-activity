@@ -78,6 +78,8 @@ public class CampServiceImpl implements CampService {
         String todayTag = EventUtils.getTodayTag(now);
         String yesterdayTag = EventUtils.getYesterdayTag(now);
 
+        String battleEndTime = configService.convertToDateTimeStr(configService.getDailyBattleEndTime());
+
         Map<String, Long> allUserInfo = eventSource.getAllUserInfo(userId);
         Long gamePoints = allUserInfo.get(userInfo.gamePoints);
         Long talentPoints = allUserInfo.get(userInfo.talentPoints);
@@ -145,6 +147,11 @@ public class CampServiceImpl implements CampService {
             preCampBattleUserInfoList.add(rankInfo);
         }
 
+        List<RankInfo> latestBattleWinnerList = preCampBattleUserInfoList;
+        if(now.after(configService.convertToDateTime(battleEndTime))){
+            latestBattleWinnerList = campBattleUserInfoList;
+        }
+
         //获取MILESTONE round
         List<MilestoneConfig> milestoneConfigs = JSONArray.parseArray(configService.getMilestoneConfig(), MilestoneConfig.class);
         int milestoneRoundId = (int) (adventurePoints / milestoneConfigs.get(milestoneConfigs.size() - 1).getAdventurePoints());
@@ -157,13 +164,14 @@ public class CampServiceImpl implements CampService {
         result.setDailyAdventurePoints(Math.toIntExact(eventSource.getDailyAdventureScore(todayTag, userId)));
         result.setTotalAdventurePoints(Math.toIntExact(adventurePoints));
         result.setCampBattleStartTime(configService.convertToDateTimeStr(configService.getDailyBattleStartTime()));
-        result.setCampBattleEndTime(configService.convertToDateTimeStr(configService.getDailyBattleEndTime()));
+        result.setCampBattleEndTime(battleEndTime);
         result.setIsCampBattleTime(configService.checkIfEidCelebrationTime(now));
         result.setCampBattleUserInfo(campBattleUserInfoList);
         result.setPreCampBattleUserInfo(preCampBattleUserInfoList);
 
         result.setTalentCampingInfo(eventSource.getTalentCampingInfo(userId));
         result.setMilestoneInfo(eventSource.getMilestoneInfo(milestoneRoundId, userId));
+        result.setLatestBattleWinnerInfo(latestBattleWinnerList);
 
         return Result.success(result);
     }

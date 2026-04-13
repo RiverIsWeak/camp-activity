@@ -45,5 +45,7 @@ public class UserEventInfo implements Serializable {
 
     private Set<String> milestoneInfo;
 
+    private List<RankInfo> latestBattleWinnerInfo;
+
 
 }

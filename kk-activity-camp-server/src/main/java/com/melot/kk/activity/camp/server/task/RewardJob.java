@@ -59,7 +59,7 @@ public class RewardJob implements SimpleJob {
             sendDailyReward();
             log.info("DailyRewardJob end.............");
         } catch (Exception e) {
-            log.error("DailyRewardJob error,{}", e.toString());
+            log.error("DailyRewardJob error", e);
         }
     }
 
@@ -83,46 +83,51 @@ public class RewardJob implements SimpleJob {
     }
 
     private void sendDailyGameReward(String yesterdayTag){
-        Long beansPotInfo = eventSource.getBeansPotInfo(BaseInfo.DAILY_ADVENTURE_BEANS_POT + yesterdayTag);
+        try {
+            Long beansPotInfo = eventSource.getBeansPotInfo(BaseInfo.DAILY_ADVENTURE_BEANS_POT + yesterdayTag);
 
-        List<DailyRewardRankConfig> dailyRewardRankConfigs
-                = JSONArray.parseArray(configService.getDailyGameRewardConfig(), DailyRewardRankConfig.class);
+            List<DailyRewardRankConfig> dailyRewardRankConfigs
+                    = JSONArray.parseArray(configService.getDailyGameRewardConfig(), DailyRewardRankConfig.class);
 
-        PageResult<Set<Tuple>> pageResult =
-                eventSource.getDailyAdventureRank(yesterdayTag,1, dailyRewardRankConfigs.size());
-        if(pageResult == null || pageResult.getT() == null || pageResult.getT().isEmpty()){
-            return;
-        }
-        Set<Tuple> t = pageResult.getT();
+            PageResult<Set<Tuple>> pageResult =
+                    eventSource.getDailyAdventureRank(yesterdayTag, 1, dailyRewardRankConfigs.size());
+            if (pageResult == null || pageResult.getT() == null || pageResult.getT().isEmpty()) {
+                return;
+            }
+            Set<Tuple> t = pageResult.getT();
 
 
-        int rank = 0;
-        for (Tuple tuple : t) {
-            int userId = Integer.parseInt(tuple.getElement());
+            int rank = 0;
+            for (Tuple tuple : t) {
+                int userId = Integer.parseInt(tuple.getElement());
 
-            DailyRewardRankConfig dailyRewardRankConfig = dailyRewardRankConfigs.get(rank++);
+                DailyRewardRankConfig dailyRewardRankConfig = dailyRewardRankConfigs.get(rank++);
 
-            int sendBeans = (int)Math.ceil(beansPotInfo * dailyRewardRankConfig.getRate());
-            utils.sendBeans(userId, sendBeans, "DAILY_USER");
+                int sendBeans = (int) Math.ceil(beansPotInfo * dailyRewardRankConfig.getRate());
+                utils.sendBeans(userId, sendBeans, "DAILY_USER");
 
-            List<RewardDTO> rewardList = dailyRewardRankConfig.getRewardList();
-            String rewardMsg = EventUtils.generateRewardMsg(rewardList);
-            utils.sendRewardHandler(userId, rewardList, "DAILY_GAME");
+                List<RewardDTO> rewardList = dailyRewardRankConfig.getRewardList();
+                String rewardMsg = EventUtils.generateRewardMsg(rewardList);
+                utils.sendRewardHandler(userId, rewardList, "DAILY_GAME");
 
-            utils.sendSysNotice(userId, configService.getDailyGameRankTitle(),
-                    String.format(configService.getDailyGameRankMsg(), rank, sendBeans, rewardMsg));
+                utils.sendSysNotice(userId, configService.getDailyGameRankTitle(),
+                        String.format(configService.getDailyGameRankMsg(), rank, sendBeans, rewardMsg));
 
-            log.info("sendDailyGameReward success: userId:{}, sendBeans:{}", userId, sendBeans);
-            Map<String, Object> insertMap = new HashMap<>();
-            insertMap.put("type", "DAILY_ADVENTURE");
-            insertMap.put("userId", userId);
-            insertMap.put("rank", rank);
-            insertMap.put("sendBeans", sendBeans);
-            RewardUtil.insertUserJoinRecord(userId, JSON.toJSONString(insertMap));
+                log.info("sendDailyGameReward success: userId:{}, sendBeans:{}", userId, sendBeans);
+                Map<String, Object> insertMap = new HashMap<>();
+                insertMap.put("type", "DAILY_ADVENTURE");
+                insertMap.put("userId", userId);
+                insertMap.put("rank", rank);
+                insertMap.put("sendBeans", sendBeans);
+                RewardUtil.insertUserJoinRecord(userId, JSON.toJSONString(insertMap));
+            }
+        }catch (Exception e){
+            log.error("sendDailyGameReward error", e);
         }
     }
 
     private void sendDailyUserReward(String yesterdayTag){
+        try {
         Long beansPotInfo = eventSource.getBeansPotInfo(BaseInfo.DAILY_USER_BEANS_POT + yesterdayTag);
 
         List<DailyRewardRankConfig> dailyRewardRankConfigs
@@ -160,54 +165,59 @@ public class RewardJob implements SimpleJob {
             insertMap.put("sendBeans", sendBeans);
             RewardUtil.insertUserJoinRecord(userId, JSON.toJSONString(insertMap));
         }
+        }catch (Exception e){
+            log.error("sendDailyUserReward error", e);
+        }
     }
 
-    private void sendDailyTalentReward(String yesterdayTag){
-        Long beansPotInfo = eventSource.getBeansPotInfo(BaseInfo.DAILY_TALENT_BEANS_POT + yesterdayTag);
+    private void sendDailyTalentReward(String yesterdayTag) {
+        try {
+            Long beansPotInfo = eventSource.getBeansPotInfo(BaseInfo.DAILY_TALENT_BEANS_POT + yesterdayTag);
 
-        List<DailyRewardRankConfig> rewardRankConfigs
-                = JSONArray.parseArray(configService.getDailyTalentRewardConfig(), DailyRewardRankConfig.class);
+            List<DailyRewardRankConfig> rewardRankConfigs
+                    = JSONArray.parseArray(configService.getDailyTalentRewardConfig(), DailyRewardRankConfig.class);
 
-        PageResult<Set<Tuple>> pageResult = eventSource.getBeansDailyReceiveRank(yesterdayTag,1, rewardRankConfigs.size());
-        if(pageResult == null || pageResult.getT() == null || pageResult.getT().isEmpty()){
-            return;
-        }
-        Set<Tuple> t = pageResult.getT();
-
-        int rank = 0;
-        for (Tuple tuple : t) {
-            int userId = Integer.parseInt(tuple.getElement());
-
-            DailyRewardRankConfig dailyRewardRankConfig = rewardRankConfigs.get(rank++);
-
-            int sendGems = (int)Math.ceil(beansPotInfo * dailyRewardRankConfig.getRate());
-
-            List<RewardDTO> rewardList = dailyRewardRankConfig.getRewardList();
-            if(sendGems > 0){
-                RewardDTO rewardDTO = new RewardDTO();
-                rewardDTO.setType(2);
-                rewardDTO.setCount(sendGems);
-                rewardDTO.setDesc("Gems");
-
-                rewardList.add(rewardDTO);
+            PageResult<Set<Tuple>> pageResult = eventSource.getBeansDailyReceiveRank(yesterdayTag, 1, rewardRankConfigs.size());
+            if (pageResult == null || pageResult.getT() == null || pageResult.getT().isEmpty()) {
+                return;
             }
+            Set<Tuple> t = pageResult.getT();
 
-            String rewardMsg = EventUtils.generateRewardMsg(rewardList);
+            int rank = 0;
+            for (Tuple tuple : t) {
+                int userId = Integer.parseInt(tuple.getElement());
 
-            utils.sendRewardHandler(userId, rewardList, "DAILY_TALENT");
-            utils.sendSysNotice(userId, configService.getDailyTalentRankTitle(),
-                    String.format(configService.getDailyTalentRankMsg(),rank, rewardMsg));
+                DailyRewardRankConfig dailyRewardRankConfig = rewardRankConfigs.get(rank++);
+
+                int sendGems = (int) Math.ceil(beansPotInfo * dailyRewardRankConfig.getRate());
+
+                List<RewardDTO> rewardList = dailyRewardRankConfig.getRewardList();
+                if (sendGems > 0) {
+                    RewardDTO rewardDTO = new RewardDTO();
+                    rewardDTO.setType(2);
+                    rewardDTO.setCount(sendGems);
+                    rewardDTO.setDesc("Gems");
+
+                    rewardList.add(rewardDTO);
+                }
+
+                String rewardMsg = EventUtils.generateRewardMsg(rewardList);
+
+                utils.sendRewardHandler(userId, rewardList, "DAILY_TALENT");
+                utils.sendSysNotice(userId, configService.getDailyTalentRankTitle(),
+                        String.format(configService.getDailyTalentRankMsg(), rank, rewardMsg));
 
 
-            log.info("sendDailyTalentReward success: userId:{}, rewardList:{}", userId, JSON.toJSONString(rewardList));
-            Map<String, Object> insertMap = new HashMap<>();
-            insertMap.put("type", "DAILY_TALENT");
-            insertMap.put("userId", userId);
-            insertMap.put("rank", rank);
-            insertMap.put("rewardList", rewardList);
-            RewardUtil.insertUserJoinRecord(userId, JSON.toJSONString(insertMap));
+                log.info("sendDailyTalentReward success: userId:{}, rewardList:{}", userId, JSON.toJSONString(rewardList));
+                Map<String, Object> insertMap = new HashMap<>();
+                insertMap.put("type", "DAILY_TALENT");
+                insertMap.put("userId", userId);
+                insertMap.put("rank", rank);
+                insertMap.put("rewardList", rewardList);
+                RewardUtil.insertUserJoinRecord(userId, JSON.toJSONString(insertMap));
+            }
+        } catch (Exception e){
+            log.error("sendDailyTalentReward error", e);
         }
     }
-
-
 }
