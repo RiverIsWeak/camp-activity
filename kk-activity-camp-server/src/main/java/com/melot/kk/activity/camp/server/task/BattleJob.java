@@ -47,11 +47,11 @@ public class BattleJob implements SimpleJob {
     @Override
     public void execute(ShardingContext shardingContext) {
         try {
-            log.info("RoomMsgJob start.............");
+            log.info("BattleJob start.............");
             doJob();
-            log.info("RoomMsgJob end.............");
+            log.info("BattleJob end.............");
         } catch (Exception e) {
-            log.error("RoomMsgJob error,{}", e.toString());
+            log.error("BattleJob error", e);
         }
     }
 
